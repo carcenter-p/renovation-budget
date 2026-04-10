@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>שיפוץ הבית 2025</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f5f5f3;--bg3:#eaeae8;
+  --txt:#1a1a1a;--txt2:#707070;
+  --brd:rgba(0,0,0,0.1);--brd2:rgba(0,0,0,0.22);
+  --rad:8px;--radl:12px;
+  --green:#1e6b12;--green-bg:#e6f4e2;
+  --red:#a32020;--red-bg:#fceaea;
+  --blue:#145494;--blue-bg:#e3eef9;
+  --amber:#6b3a05;--amber-bg:#fdebd4;
+  --purple:#3a2f8e;--purple-bg:#eeedfd;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1e1e1e;--bg2:#282828;--bg3:#2e2e2e;
+  --txt:#efefef;--txt2:#999;
+  --brd:rgba(255,255,255,0.1);--brd2:rgba(255,255,255,0.22);
+  --green:#a8d98a;--green-bg:#173404;
+  --red:#f5b8b8;--red-bg:#4e1111;
+  --blue:#a8cef0;--blue-bg:#0a2d52;
+  --amber:#fac06a;--amber-bg:#3d1f00;
+  --purple:#b0aae8;--purple-bg:#231d62;
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--txt);background:var(--bg3);font-size:15px;min-height:100vh}
+.app{max-width:480px;margin:0 auto;background:var(--bg3);min-height:100vh;padding-bottom:90px}
+.topbar{padding:16px 16px 10px;display:flex;justify-content:space-between;align-items:center;background:var(--bg);border-bottom:0.5px solid var(--brd);position:sticky;top:0;z-index:50}
+.topbar h1{font-size:17px;font-weight:600}
+.topbar .pct{font-size:12px;color:var(--txt2)}
+.sync-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:6px;vertical-align:middle}
+.sync-dot.ok{background:#1e6b12}.sync-dot.saving{background:#BA7517}.sync-dot.err{background:#a32020}
+.summary{margin:10px 12px;background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--radl);padding:15px}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.sumrow .lbl{font-size:11px;color:var(--txt2);margin-bottom:2px}
+.sumrow .big{font-size:23px;font-weight:700}
+.pgwrap{position:relative;height:10px;background:var(--bg3);border-radius:5px;overflow:hidden;margin-bottom:7px}
+.pgc{position:absolute;right:0;top:0;height:100%;border-radius:5px;background:#9FE1CB;transition:width .5s}
+.pgp{position:absolute;right:0;top:0;height:100%;border-radius:5px;background:#185FA5;transition:width .5s}
+.pgleg{display:flex;gap:12px;font-size:10px;color:var(--txt2);margin-bottom:10px}
+.pgleg span{display:flex;align-items:center;gap:4px}
+.pgleg i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.sumnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sn{background:var(--bg2);border-radius:var(--rad);padding:8px 4px;text-align:center}
+.sn .n{font-size:12px;font-weight:700}
+.sn .l{font-size:9px;color:var(--txt2);margin-top:2px}
+.c-green{color:var(--green)}.c-blue{color:var(--blue)}.c-purple{color:var(--purple)}.c-red{color:var(--red)}
+.tabs{display:flex;gap:6px;padding:0 12px;margin:10px 0 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:7px 14px;font-size:13px;font-weight:500;border:0.5px solid var(--brd);border-radius:20px;background:var(--bg);color:var(--txt2);cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tab.active{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.section{padding:10px 12px;display:none}
+.section.active{display:block}
+.card{background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--radl);margin-bottom:8px;overflow:hidden}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.card-head:active{background:var(--bg2)}
+.cat-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.cat-name-txt{font-size:14px;font-weight:500}
+.cat-sub{font-size:11px;color:var(--txt2)}
+.card-body{padding:0 14px 12px;border-top:0.5px solid var(--brd);display:none}
+.card-body.open{display:block}
+.catbar{height:4px;background:var(--bg3);border-radius:2px;margin-top:5px;width:80px}
+.catbar-fill{height:100%;border-radius:2px;transition:width .4s}
+.icard{border:0.5px solid var(--brd);border-radius:var(--rad);margin:8px 0;overflow:hidden;background:var(--bg2)}
+.icard-top{padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
+.icard-top:active{filter:brightness(0.97)}
+.ititle{font-size:13px;font-weight:600}
+.isupplier{font-size:11px;color:var(--txt2);margin-top:2px}
+.iright{flex-shrink:0;text-align:left;margin-right:8px;display:flex;align-items:center;gap:6px}
+.itotal{font-size:14px;font-weight:700}
+.ipaidlbl{font-size:10px;color:var(--txt2);margin-top:1px}
+.ibadge{font-size:10px;padding:2px 7px;border-radius:4px;margin-top:3px;display:inline-block;font-weight:600}
+.b-paid{background:var(--green-bg);color:var(--green)}
+.b-partial{background:var(--purple-bg);color:var(--purple)}
+.b-pending{background:var(--amber-bg);color:var(--amber)}
+.b-planned{background:var(--blue-bg);color:var(--blue)}
+.chev{font-size:11px;color:var(--txt2);transition:transform .2s;flex-shrink:0}
+.chev.open{transform:rotate(180deg)}
+.pprog{padding:0 12px 10px}
+.ppbar{height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;margin-bottom:4px}
+.ppfill{height:100%;border-radius:3px;background:#185FA5;transition:width .4s}
+.pplbls{display:flex;justify-content:space-between;font-size:10px;font-weight:600}
+.ppl-paid{color:var(--green)}.ppl-rem{color:var(--red)}.ppl-done{color:var(--green)}
+.phist{padding:0 12px;border-top:0.5px solid var(--brd);display:none}
+.phist.open{display:block}
+.phist-hdr{font-size:10px;font-weight:700;color:var(--txt2);padding:8px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:0.5px solid var(--brd)}
+.prow:last-of-type{border-bottom:none}
+.prow-l{display:flex;align-items:flex-start;gap:8px}
+.pdot{width:7px;height:7px;border-radius:50%;background:#185FA5;flex-shrink:0;margin-top:3px}
+.pdate{font-size:12px;font-weight:600}
+.pnotetxt{font-size:10px;color:var(--txt2);margin-top:1px}
+.pamount{font-size:13px;font-weight:700;color:var(--green)}
+.pdel{background:none;border:none;font-size:17px;color:var(--txt2);cursor:pointer;padding:0 3px;line-height:1;opacity:.45}
+.pdel:active{opacity:1;color:var(--red)}
+.phist-total{display:flex;justify-content:space-between;padding:7px 0 3px;font-size:11px;font-weight:700;border-top:0.5px solid var(--brd);margin-top:2px}
+.phist-total .ptl{color:var(--txt2)}.phist-total .ptv{color:var(--green)}
+.iact{display:flex;gap:6px;padding:7px 12px 10px;border-top:0.5px solid var(--brd)}
+.iabtn{flex:1;padding:8px 4px;font-size:12px;border:0.5px solid var(--brd2);border-radius:var(--rad);background:transparent;color:var(--txt2);cursor:pointer;-webkit-tap-highlight-color:transparent;font-weight:500}
+.iabtn:active{background:var(--bg3)}
+.iabtn.pri{color:var(--blue);border-color:var(--blue);font-weight:700}
+.iabtn.del{color:var(--red)}
+.add-btn{width:100%;margin-top:8px;padding:9px;font-size:13px;border:1px dashed var(--brd2);border-radius:var(--rad);background:transparent;color:var(--txt2);cursor:pointer}
+.add-btn:active{background:var(--bg2)}
+.fab{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);border:none;border-radius:24px;padding:13px 30px;font-size:15px;font-weight:700;cursor:pointer;z-index:100;box-shadow:0 4px 18px rgba(0,0,0,.22);-webkit-tap-highlight-color:transparent}
+.fab:active{transform:translateX(-50%) scale(.97)}
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:none;align-items:flex-end;justify-content:center}
+.mbg.open{display:flex}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 18px 44px;max-height:92vh;overflow-y:auto}
+.mhandle{width:36px;height:4px;background:var(--brd2);border-radius:2px;margin:0 auto 16px}
+.modal h2{font-size:17px;font-weight:700;margin-bottom:5px}
+.modal .msubtitle{font-size:12px;color:var(--txt2);margin-bottom:16px;line-height:1.5}
+.fg{margin-bottom:12px}
+.fg label{font-size:12px;color:var(--txt2);display:block;margin-bottom:4px;font-weight:600}
+.fg .hint{font-size:11px;color:var(--txt2);margin-top:3px;line-height:1.4}
+.fg input,.fg select{width:100%;padding:11px 12px;border:0.5px solid var(--brd2);border-radius:var(--rad);background:var(--bg2);color:var(--txt);font-size:15px;font-family:inherit;-webkit-appearance:none;appearance:none}
+.fg input:focus,.fg select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,84,148,.13)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtns{display:flex;gap:8px;margin-top:18px}
+.mbtns button{flex:1;padding:13px;border-radius:var(--rad);font-size:15px;font-weight:700;cursor:pointer;border:0.5px solid var(--brd2);-webkit-tap-highlight-color:transparent}
+.btn-save{background:var(--txt);color:var(--bg)}
+.btn-cancel{background:transparent;color:var(--txt)}
+.pay-infobox{background:var(--blue-bg);border-radius:var(--rad);padding:11px 13px;margin-bottom:14px;font-size:13px;color:var(--blue);line-height:1.7}
+.pay-infobox strong{font-weight:700}
+.pay-infobox .pi-rem{color:var(--red);font-weight:700}
+.ss{background:var(--bg);border:0.5px solid var(--brd);border-radius:var(--radl);margin-bottom:10px;overflow:hidden}
+.ss-title{font-size:11px;font-weight:700;color:var(--txt2);padding:10px 14px 0;text-transform:uppercase;letter-spacing:.5px}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:0.5px solid var(--brd)}
+.srow:last-child{border-bottom:none}
+.srow .sl{font-size:14px}.srow .sv{font-size:13px;color:var(--txt2)}
+.edbtn{font-size:13px;color:var(--blue);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:var(--rad)}
+.actbtn{width:100%;padding:13px;font-size:14px;border:0.5px solid var(--brd);border-radius:var(--rad);background:var(--bg);color:var(--txt);cursor:pointer;text-align:right;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.actbtn:active{background:var(--bg2)}
+.cat-mgmt-row{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:0.5px solid var(--brd)}
+.cat-mgmt-row:last-child{border-bottom:none}
+.cat-mgmt-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.cat-mgmt-name{flex:1;font-size:14px}
+.cat-mgmt-btn{background:none;border:none;font-size:13px;cursor:pointer;padding:4px 8px;border-radius:var(--rad);color:var(--txt2)}
+.cat-mgmt-btn.del-cat{color:var(--red)}
+.empty-state{text-align:center;padding:36px 16px;color:var(--txt2);font-size:14px;line-height:1.8}
+.empty-icon{font-size:38px;margin-bottom:10px}
+.search-box{width:100%;padding:10px 14px;border:0.5px solid var(--brd2);border-radius:20px;background:var(--bg);color:var(--txt);font-size:14px;font-family:inherit;margin-bottom:10px;-webkit-appearance:none}
+.search-box:focus{outline:none;border-color:var(--blue)}
+.chip{display:inline-block;padding:4px 11px;border-radius:10px;font-size:12px;margin:0 3px 6px 0;border:0.5px solid var(--brd);cursor:pointer;background:var(--bg);color:var(--txt2)}
+.chip.active{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.filter-row{padding:0 0 4px;display:flex;flex-wrap:wrap}
+.sumbar{display:flex;justify-content:space-between;padding:7px 0;margin-bottom:6px;font-size:12px;color:var(--txt2);border-bottom:0.5px solid var(--brd)}
+.color-picker-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cpick{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;transition:transform .15s}
+.cpick.sel{border-color:var(--txt);transform:scale(1.2)}
+/* loading overlay */
+.loading-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px}
+.loading-overlay.hidden{display:none}
+.loading-spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
+.loading-txt{color:#fff;font-size:14px;font-weight:500}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--txt);color:var(--bg);padding:10px 20px;border-radius:20px;font-size:13px;font-weight:500;z-index:500;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="loading-overlay" id="loading-overlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-txt">טוען נתונים...</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="app" dir="rtl">
+
+<div class="topbar">
+  <h1 id="proj-title">שיפוץ הבית 2025</h1>
+  <div style="display:flex;align-items:center;gap:6px">
+    <span class="pct" id="pct-lbl">0% נוצל</span>
+    <span class="sync-dot ok" id="sync-dot" title="מחובר"></span>
+  </div>
+</div>
+
+<div class="summary">
+  <div class="sumrow">
+    <div><div class="lbl">סך מחויב לספקים</div><div class="big" id="s-committed">₪0</div></div>
+    <div style="text-align:left"><div class="lbl">תקציב כולל</div><div class="big" id="s-budget">₪0</div></div>
+  </div>
+  <div class="pgwrap"><div class="pgc" id="pgc" style="width:0%"></div><div class="pgp" id="pgp" style="width:0%"></div></div>
+  <div class="pgleg">
+    <span><i style="background:#185FA5"></i>שולם בפועל</span>
+    <span><i style="background:#9FE1CB"></i>מחויב, טרם שולם</span>
+  </div>
+  <div class="sumnums">
+    <div class="sn"><div class="n c-green" id="s-remaining">₪0</div><div class="l">נותר בתקציב</div></div>
+    <div class="sn"><div class="n c-blue" id="s-paid">₪0</div><div class="l">שולם</div></div>
+    <div class="sn"><div class="n c-purple" id="s-balance">₪0</div><div class="l">יתרה לתשלום</div></div>
+    <div class="sn"><div class="n c-red" id="s-planned">₪0</div><div class="l">מתוכנן</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('categories')">קטגוריות</div>
+  <div class="tab" onclick="switchTab('items')">כל הפריטים</div>
+  <div class="tab" onclick="switchTab('settings')">הגדרות</div>
+</div>
+
+<div class="section active" id="tab-categories">
+  <div id="cats-container"></div>
+  <div class="empty-state" id="empty-cats" style="display:none">
+    <div class="empty-icon">🏗️</div>
+    אין הוצאות עדיין.<br>לחץ <strong>+ הוסף הוצאה</strong> להתחיל
+  </div>
+</div>
+
+<div class="section" id="tab-items">
+  <input class="search-box" type="search" id="search-input" placeholder="חיפוש לפי שם, ספק..." oninput="renderItems()">
+  <div class="filter-row">
+    <span class="chip active" onclick="setFilter(this,'all')">הכל</span>
+    <span class="chip" onclick="setFilter(this,'paid')">שולם</span>
+    <span class="chip" onclick="setFilter(this,'partial')">חלקי</span>
+    <span class="chip" onclick="setFilter(this,'pending')">ממתין</span>
+    <span class="chip" onclick="setFilter(this,'planned')">מתוכנן</span>
+  </div>
+  <div id="items-summary" class="sumbar"></div>
+  <div id="items-container"></div>
+</div>
+
+<div class="section" id="tab-settings">
+  <div class="ss">
+    <div class="ss-title">פרויקט</div>
+    <div class="srow"><span class="sl">שם הפרויקט</span><span class="sv" id="s-projname">—</span></div>
+    <div class="srow">
+      <span class="sl">תקציב כולל</span>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span class="sv" id="s-budgetdisp">—</span>
+        <button class="edbtn" onclick="openBudgetModal()">עדכן</button>
+      </div>
+    </div>
+  </div>
+  <div class="ss">
+    <div class="ss-title">ניהול קטגוריות</div>
+    <div id="cat-mgmt-list"></div>
+    <div style="padding:10px 14px">
+      <button class="add-btn" style="margin-top:0" onclick="openCatModal()">+ הוסף קטגוריה חדשה</button>
+    </div>
+  </div>
+  <div class="ss">
+    <div class="ss-title">נתונים</div>
+    <div class="srow"><span class="sl">פריטים</span><span class="sv" id="s-itemcount">0</span></div>
+    <div class="srow"><span class="sl">תשלומים שנרשמו</span><span class="sv" id="s-paycount">0</span></div>
+    <div class="srow"><span class="sl">סנכרון ענן</span><span class="sv" id="s-syncstatus">—</span></div>
+  </div>
+  <button class="actbtn" onclick="exportCSV()"><span>ייצא לאקסל / CSV</span><span style="color:var(--txt2)">↓</span></button>
+  <button class="actbtn" onclick="clearAll()"><span style="color:var(--red)">איפוס כל הנתונים</span><span style="color:var(--txt2)">→</span></button>
+</div>
+</div>
+
+<button class="fab" onclick="openItemModal()">+ הוסף הוצאה</button>
+
+<!-- ITEM MODAL -->
+<div class="mbg" id="item-modal" onclick="if(event.target.id==='item-modal')closeItemModal()">
+<div class="modal">
+  <div class="mhandle"></div>
+  <h2 id="im-title">הוסף הוצאה</h2>
+  <div class="msubtitle" id="im-subtitle">הכנס שם, ספק, וסכום כולל שסיכמת. הסכום אופציונלי אם עדיין אין הצעת מחיר.</div>
+  <div class="fg"><label>שם ההוצאה / עבודה</label><input type="text" id="f-name" placeholder="ריצוף סלון, שלד יחידת דיור..."></div>
+  <div class="fg"><label>שם ספק / קבלן / איש מקצוע</label><input type="text" id="f-supplier" placeholder="שם הספק או הקבלן"></div>
+  <div class="frow">
+    <div class="fg"><label>קטגוריה</label><select id="f-cat"></select></div>
+    <div class="fg"><label>סטטוס</label>
+      <select id="f-status">
+        <option value="planned">מתוכנן</option>
+        <option value="pending">ממתין לתשלום</option>
+        <option value="partial">שולם חלקית</option>
+        <option value="paid">שולם במלואו</option>
+      </select>
+    </div>
+  </div>
+  <div class="fg">
+    <label>עלות כוללת מוסכמת (₪)</label>
+    <input type="number" id="f-amount" placeholder="0" inputmode="numeric">
+    <div class="hint">הסכום הכולל שסיכמת עם הספק — ניתן להשאיר ריק אם עדיין אין הצעת מחיר.</div>
+  </div>
+  <div class="fg"><label>הערה (אופציונלי)</label><input type="text" id="f-note" placeholder="מק&quot;ט, פרטים, אבן דרך..."></div>
+  <input type="hidden" id="f-edit-id">
+  <div class="mbtns">
+    <button class="btn-cancel" onclick="closeItemModal()">ביטול</button>
+    <button class="btn-save" id="im-savebtn" onclick="saveItem()">שמור</button>
+  </div>
+</div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="mbg" id="pay-modal" onclick="if(event.target.id==='pay-modal')closePayModal()">
+<div class="modal">
+  <div class="mhandle"></div>
+  <h2>רשום תשלום</h2>
+  <div class="pay-infobox" id="pay-infobox"></div>
+  <div class="frow">
+    <div class="fg"><label>סכום ששולם (₪)</label><input type="number" id="p-amount" placeholder="0" inputmode="numeric"></div>
+    <div class="fg"><label>תאריך תשלום</label><input type="date" id="p-date"></div>
+  </div>
+  <div class="fg"><label>אמצעי תשלום / הערה</label><input type="text" id="p-note" placeholder="מזומן, העברה, צ'ק, מקדמה..."></div>
+  <input type="hidden" id="p-item-id">
+  <div class="mbtns">
+    <button class="btn-cancel" onclick="closePayModal()">ביטול</button>
+    <button class="btn-save" onclick="savePayment()">רשום תשלום</button>
+  </div>
+</div>
+</div>
+
+<!-- BUDGET MODAL -->
+<div class="mbg" id="budget-modal" onclick="if(event.target.id==='budget-modal')closeBudgetModal()">
+<div class="modal">
+  <div class="mhandle"></div>
+  <h2>עדכון תקציב ופרויקט</h2>
+  <div class="fg"><label>שם הפרויקט</label><input type="text" id="b-projname"></div>
+  <div class="fg">
+    <label>תקציב כולל (₪)</label>
+    <input type="number" id="b-budget" inputmode="numeric">
+    <div class="hint">הסכום הכולל שהקצבת לכל הפרויקט.</div>
+  </div>
+  <div class="mbtns">
+    <button class="btn-cancel" onclick="closeBudgetModal()">ביטול</button>
+    <button class="btn-save" onclick="saveBudget()">שמור</button>
+  </div>
+</div>
+</div>
+
+<!-- CATEGORY MODAL -->
+<div class="mbg" id="cat-modal" onclick="if(event.target.id==='cat-modal')closeCatModal()">
+<div class="modal">
+  <div class="mhandle"></div>
+  <h2 id="cm-title">הוסף קטגוריה</h2>
+  <div class="fg"><label>שם הקטגוריה</label><input type="text" id="cm-name" placeholder="למשל: ריצוף, שיש, גינה..."></div>
+  <div class="fg"><label>צבע</label><div class="color-picker-row" id="color-picker"></div></div>
+  <input type="hidden" id="cm-edit-id">
+  <div class="mbtns">
+    <button class="btn-cancel" onclick="closeCatModal()">ביטול</button>
+    <button class="btn-save" onclick="saveCat()">שמור</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  ⚙️  הגדרות Supabase — מלא את שני השדות האלה
+// ══════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://ygtregpflpkffgsdcwjw.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlndHJlZ3BmbHBrZmZnc2Rjd2p3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU4MzAyMzgsImV4cCI6MjA5MTQwNjIzOH0.QOIhEkwO5RFcWWw1IvE0UMdDCx8w0x59eouGatLKXlU';
+// ══════════════════════════════════════════════════════
+
+const COLORS = ['#185FA5','#BA7517','#0F6E56','#7F77DD','#D85A30','#378ADD','#D4537E','#639922','#E09040','#888780','#A32D2D','#1D9E75'];
+
+// ─── Supabase REST helpers ─────────────────────────────
+const SB = {
+  headers: {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  },
+  url: (table, params='') => `${SUPABASE_URL}/rest/v1/${table}${params}`,
+
+  async get(table, params=''){
+    const r = await fetch(SB.url(table, params), {headers: SB.headers});
+    if(!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async upsert(table, data){
+    const r = await fetch(SB.url(table), {
+      method: 'POST',
+      headers: {...SB.headers, 'Prefer': 'resolution=merge-duplicates,return=representation'},
+      body: JSON.stringify(data)
+    });
+    if(!r.ok) throw new Error(await r.text());
+    return r.json();
+  },
+  async del(table, params){
+    const r = await fetch(SB.url(table, params), {method: 'DELETE', headers: SB.headers});
+    if(!r.ok) throw new Error(await r.text());
+  }
+};
+
+// ─── Default state ─────────────────────────────────────
+const DEFAULT_CATEGORIES = [
+  {id:1,  name:'תכנון והיתרים',   color:'#185FA5'},
+  {id:2,  name:'שלד ובנייה',      color:'#BA7517'},
+  {id:3,  name:'אינסטלציה',       color:'#0F6E56'},
+  {id:4,  name:'חשמל ותאורה',     color:'#E09040'},
+  {id:5,  name:'ריצוף וקרמיקה',   color:'#7F77DD'},
+  {id:6,  name:'טיח, גבס וצבע',   color:'#1D9E75'},
+  {id:7,  name:'נגרות וארונות',   color:'#D85A30'},
+  {id:8,  name:'חלונות ודלתות',   color:'#378ADD'},
+  {id:9,  name:'מטבח וסניטרי',    color:'#D4537E'},
+  {id:10, name:'חצר ויחידת דיור', color:'#639922'},
+  {id:11, name:'אחר',             color:'#888780'},
+];
+
+let state = {
+  totalBudget: 500000,
+  projectName: 'שיפוץ הבית 2025',
+  categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
+  items: []
+};
+
+// ─── Sync status ───────────────────────────────────────
+function setSyncStatus(status, msg=''){
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('s-syncstatus');
+  dot.className = 'sync-dot ' + status;
+  txt.textContent = {ok:'מחובר ✓', saving:'שומר...', err:'שגיאת חיבור'}[status] || msg;
+}
+
+function showToast(msg, duration=2500){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), duration);
+}
+
+// ─── Load from Supabase ────────────────────────────────
+async function loadFromCloud(){
+  document.getElementById('loading-overlay').classList.remove('hidden');
+  try {
+    // settings
+    const settings = await SB.get('reno_settings');
+    settings.forEach(row => {
+      if(row.key === 'project_name')  state.projectName  = row.value;
+      if(row.key === 'total_budget')  state.totalBudget  = Number(row.value);
+    });
+
+    // categories
+    const cats = await SB.get('reno_categories', '?order=sort_order.asc');
+    if(cats.length > 0){
+      state.categories = cats.map(c=>({id:c.id, name:c.name, color:c.color}));
+    } else {
+      // first time — upload defaults
+      await SB.upsert('reno_categories', DEFAULT_CATEGORIES.map((c,i)=>({
+        id:c.id, name:c.name, color:c.color, sort_order:i
+      })));
+    }
+
+    // items + payments
+    const items    = await SB.get('reno_items',    '?order=created_at.asc');
+    const payments = await SB.get('reno_payments', '?order=pay_date.asc');
+
+    state.items = items.map(row=>({
+      id:       row.id,
+      name:     row.name,
+      supplier: row.supplier || '',
+      catId:    row.cat_id,
+      amount:   row.amount || 0,
+      status:   row.status,
+      note:     row.note || '',
+      payments: payments
+        .filter(p=>p.item_id === row.id)
+        .map(p=>({id:p.id, amount:p.amount, date:p.pay_date, note:p.note||''}))
+    }));
+
+    setSyncStatus('ok');
+  } catch(e){
+    console.error(e);
+    setSyncStatus('err');
+    showToast('שגיאה בטעינה — עובד במצב לוקאלי', 4000);
+    // fallback to localStorage
+    try{
+      const ls = localStorage.getItem('reno_v4');
+      if(ls){ const d=JSON.parse(ls); state.items=d.items||[]; state.categories=d.categories||state.categories; state.totalBudget=d.totalBudget||state.totalBudget; state.projectName=d.projectName||state.projectName; }
+    }catch(e2){}
+  }
+  document.getElementById('loading-overlay').classList.add('hidden');
+  updateSummary();
+  renderCats();
+}
+
+// ─── Save helpers ──────────────────────────────────────
+async function cloudSaveItem(it){
+  setSyncStatus('saving');
+  try {
+    await SB.upsert('reno_items', [{
+      id:         it.id,
+      name:       it.name,
+      supplier:   it.supplier||'',
+      cat_id:     it.catId,
+      amount:     it.amount||0,
+      status:     it.status,
+      note:       it.note||''
+    }]);
+    setSyncStatus('ok');
+  } catch(e){ console.error(e); setSyncStatus('err'); }
+}
+
+async function cloudDeleteItem(id){
+  setSyncStatus('saving');
+  try {
+    await SB.del('reno_payments', `?item_id=eq.${id}`);
+    await SB.del('reno_items',    `?id=eq.${id}`);
+    setSyncStatus('ok');
+  } catch(e){ console.error(e); setSyncStatus('err'); }
+}
+
+async function cloudSavePayment(pay, itemId){
+  setSyncStatus('saving');
+  try {
+    await SB.upsert('reno_payments', [{
+      id:       pay.id,
+      item_id:  itemId,
+      amount:   pay.amount,
+      pay_date: pay.date,
+      note:     pay.note||''
+    }]);
+    setSyncStatus('ok');
+  } catch(e){ console.error(e); setSyncStatus('err'); }
+}
+
+async function cloudDeletePayment(payId){
+  setSyncStatus('saving');
+  try {
+    await SB.del('reno_payments', `?id=eq.${payId}`);
+    setSyncStatus('ok');
+  } catch(e){ console.error(e); setSyncStatus('err'); }
+}
+
+async function cloudSaveSetting(key, value){
+  try {
+    await SB.upsert('reno_settings', [{key, value: String(value)}]);
+  } catch(e){ console.error(e); }
+}
+
+async function cloudSaveCat(cat, sortOrder){
+  setSyncStatus('saving');
+  try {
+    await SB.upsert('reno_categories', [{id:cat.id, name:cat.name, color:cat.color, sort_order:sortOrder}]);
+    setSyncStatus('ok');
+  } catch(e){ console.error(e); setSyncStatus('err'); }
+}
+
+async function cloudDeleteCat(id){
+  setSyncStatus('saving');
+  try {
+    await SB.del('reno_categories', `?id=eq.${id}`);
+    setSyncStatus('ok');
+  } catch(e){ console.error(e); setSyncStatus('err'); }
+}
+
+// unique ID — timestamp based so safe across devices
+function newId(){ return Date.now() + Math.floor(Math.random()*1000); }
+
+// ─── Helpers ───────────────────────────────────────────
+const fmt      = n => '₪' + Math.round(n).toLocaleString('he-IL');
+const fmtDate  = d => { try{ const[y,m,day]=d.split('-'); return`${day}/${m}/${y.slice(2)}`; }catch(e){ return d||''; }};
+const todayStr = () => new Date().toISOString().slice(0,10);
+const catById  = id => state.categories.find(c=>c.id===id)||{name:'אחר',color:'#888'};
+
+function itemPaid(it)   { return (it.payments||[]).reduce((a,p)=>a+p.amount,0); }
+function itemBalance(it){ return Math.max(0, it.amount - itemPaid(it)); }
+function itemStatus(it){
+  if(it.status==='planned') return 'planned';
+  const paid = itemPaid(it);
+  if(paid <= 0)           return 'pending';
+  if(paid >= it.amount && it.amount > 0) return 'paid';
+  if(paid > 0)            return 'partial';
+  return 'pending';
+}
+const statusLabel = s => ({paid:'שולם',partial:'חלקי',pending:'ממתין',planned:'מתוכנן'}[s]||s);
+const statusClass = s => ({paid:'b-paid',partial:'b-partial',pending:'b-pending',planned:'b-planned'}[s]||'b-planned');
+
+// ─── Totals ────────────────────────────────────────────
+function calcTotals(){
+  let committed=0, totalPaid=0, balance=0, planned=0;
+  state.items.forEach(it=>{
+    const st = itemStatus(it);
+    if(st==='planned') planned += it.amount;
+    else{ committed += it.amount; totalPaid += itemPaid(it); balance += itemBalance(it); }
+  });
+  return {committed, totalPaid, balance, planned, remaining: state.totalBudget - committed - planned};
+}
+
+function updateSummary(){
+  const {committed,totalPaid,balance,planned,remaining} = calcTotals();
+  const denom = state.totalBudget||1;
+  document.getElementById('s-committed').textContent  = fmt(committed);
+  document.getElementById('s-budget').textContent     = fmt(state.totalBudget);
+  document.getElementById('s-remaining').textContent  = fmt(Math.max(0,remaining));
+  document.getElementById('s-paid').textContent       = fmt(totalPaid);
+  document.getElementById('s-balance').textContent    = fmt(balance);
+  document.getElementById('s-planned').textContent    = fmt(planned);
+  document.getElementById('pct-lbl').textContent      = Math.min(100,Math.round((committed+planned)/denom*100))+'% נוצל';
+  document.getElementById('pgc').style.width          = Math.min(100,Math.round(committed/denom*100))+'%';
+  document.getElementById('pgp').style.width          = Math.min(100,Math.round(totalPaid/denom*100))+'%';
+  document.getElementById('proj-title').textContent   = state.projectName;
+  document.getElementById('s-projname').textContent   = state.projectName;
+  document.getElementById('s-budgetdisp').textContent = fmt(state.totalBudget);
+  document.getElementById('s-itemcount').textContent  = state.items.length;
+  document.getElementById('s-paycount').textContent   = state.items.reduce((a,it)=>a+(it.payments||[]).length,0);
+}
+
+// ─── Item card HTML ────────────────────────────────────
+function icardHTML(it, showCat){
+  const st   = itemStatus(it);
+  const paid = itemPaid(it);
+  const bal  = itemBalance(it);
+  const pct  = it.amount>0 ? Math.min(100,Math.round(paid/it.amount*100)) : 0;
+  const cat  = catById(it.catId);
+  const pays = (it.payments||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const catTag = showCat
+    ? `<span style="font-size:10px;color:var(--txt2);background:var(--bg3);padding:1px 7px;border-radius:4px;margin-left:4px;font-weight:500">${cat.name}</span>`
+    : '';
+  const histRows = pays.map(p=>`
+    <div class="prow">
+      <div class="prow-l">
+        <div class="pdot"></div>
+        <div><div class="pdate">${fmtDate(p.date)}</div>${p.note?`<div class="pnotetxt">${p.note}</div>`:''}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <div class="pamount">${fmt(p.amount)}</div>
+        <button class="pdel" onclick="event.stopPropagation();delPayment(${it.id},${p.id})">×</button>
+      </div>
+    </div>`).join('');
+  const histSection = pays.length>0 ? `
+    <div class="phist" id="hist-${it.id}">
+      <div class="phist-hdr">היסטוריית תשלומים (${pays.length})</div>
+      ${histRows}
+      <div class="phist-total">
+        <span class="ptl">סה"כ שולם</span>
+        <span class="ptv">${fmt(paid)}${it.amount>0?' מתוך '+fmt(it.amount):''}</span>
+      </div>
+    </div>` : '';
+  const amountTxt = it.amount>0 ? fmt(it.amount) : 'טרם נקבע';
+  const showBar   = st!=='planned' && it.amount>0;
+  return `<div class="icard" id="icard-${it.id}">
+    <div class="icard-top" onclick="toggleHist(${it.id})">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:3px">${catTag}<div class="ititle">${it.name}</div></div>
+        ${it.supplier?`<div class="isupplier">${it.supplier}</div>`:''}
+        ${it.note?`<div class="isupplier">${it.note}</div>`:''}
+      </div>
+      <div class="iright">
+        <div>
+          <div class="itotal" ${it.amount===0?'style="font-size:11px;color:var(--txt2);font-weight:500"':''}>${amountTxt}</div>
+          ${paid>0?`<div class="ipaidlbl">שולם ${fmt(paid)}</div>`:''}
+          <span class="ibadge ${statusClass(st)}">${statusLabel(st)}</span>
+        </div>
+        ${pays.length>0?`<div class="chev" id="chev-${it.id}">▾</div>`:'<div style="width:14px"></div>'}
+      </div>
+    </div>
+    ${showBar?`<div class="pprog">
+      <div class="ppbar"><div class="ppfill" style="width:${pct}%"></div></div>
+      <div class="pplbls">
+        <span class="ppl-paid">${fmt(paid)} שולם (${pct}%)</span>
+        ${bal>0?`<span class="ppl-rem">נותר ${fmt(bal)}</span>`:`<span class="ppl-done">✓ שולם במלואו</span>`}
+      </div>
+    </div>`:''}
+    ${histSection}
+    <div class="iact">
+      ${st!=='planned'?`<button class="iabtn pri" onclick="event.stopPropagation();openPayModal(${it.id})">+ תשלום</button>`:''}
+      <button class="iabtn" onclick="event.stopPropagation();openItemModal(${it.id})">ערוך</button>
+      <button class="iabtn del" onclick="event.stopPropagation();delItem(${it.id})">מחק</button>
+    </div>
+  </div>`;
+}
+
+function toggleHist(id){
+  document.getElementById('hist-'+id)?.classList.toggle('open');
+  document.getElementById('chev-'+id)?.classList.toggle('open');
+}
+
+// ─── Render categories ─────────────────────────────────
+function renderCats(){
+  const el = document.getElementById('cats-container');
+  const map = {};
+  state.items.forEach(it=>{
+    if(!map[it.catId]) map[it.catId]={items:[],total:0,paid:0};
+    map[it.catId].items.push(it);
+    map[it.catId].total += it.amount;
+    map[it.catId].paid  += itemPaid(it);
+  });
+  if(!Object.keys(map).length){
+    el.innerHTML='';
+    document.getElementById('empty-cats').style.display='block';
+    return;
+  }
+  document.getElementById('empty-cats').style.display='none';
+  el.innerHTML = state.categories.filter(c=>map[c.id]).map(cat=>{
+    const d   = map[cat.id];
+    const pct = state.totalBudget>0 ? Math.min(100,Math.round(d.total/state.totalBudget*100)) : 0;
+    return `<div class="card">
+      <div class="card-head" onclick="toggleCard('cat-${cat.id}')">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="cat-dot" style="background:${cat.color}"></div>
+          <div>
+            <div class="cat-name-txt">${cat.name} <span style="font-size:11px;color:var(--txt2)">(${d.items.length})</span></div>
+            <div class="catbar"><div class="catbar-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+          </div>
+        </div>
+        <div style="text-align:left">
+          <div style="font-size:14px;font-weight:700">${fmt(d.total)}</div>
+          <div class="cat-sub">שולם ${fmt(d.paid)}</div>
+        </div>
+      </div>
+      <div class="card-body" id="cat-${cat.id}">
+        ${d.items.map(it=>icardHTML(it,false)).join('')}
+        <button class="add-btn" onclick="openItemModal(null,${cat.id})">+ הוסף לקטגוריה זו</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleCard(id){ document.getElementById(id)?.classList.toggle('open'); }
+
+// ─── Render all items ──────────────────────────────────
+let activeFilter='all';
+function renderItems(){
+  const q = (document.getElementById('search-input').value||'').trim().toLowerCase();
+  const filtered = state.items.filter(it=>{
+    const st=itemStatus(it);
+    if(activeFilter!=='all'&&st!==activeFilter) return false;
+    if(q&&!it.name.toLowerCase().includes(q)&&!(it.supplier||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const tot=filtered.reduce((a,it)=>a+it.amount,0);
+  const pd =filtered.reduce((a,it)=>a+itemPaid(it),0);
+  document.getElementById('items-summary').innerHTML=
+    `<span>${filtered.length} פריטים | ${fmt(tot)}</span><span>שולם: ${fmt(pd)}</span>`;
+  document.getElementById('items-container').innerHTML = filtered.length
+    ? filtered.map(it=>icardHTML(it,true)).join('')
+    : `<div class="empty-state"><div class="empty-icon">🔍</div>לא נמצאו פריטים</div>`;
+}
+function setFilter(el,f){
+  activeFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderItems();
+}
+
+// ─── Tabs ──────────────────────────────────────────────
+function switchTab(name){
+  const ns=['categories','items','settings'];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',ns[i]===name));
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='items') renderItems();
+  if(name==='settings') renderCatMgmt();
+}
+
+// ─── Item modal ────────────────────────────────────────
+function buildCatSelect(selectedId){
+  document.getElementById('f-cat').innerHTML =
+    state.categories.map(c=>`<option value="${c.id}" ${c.id===selectedId?'selected':''}>${c.name}</option>`).join('');
+}
+function openItemModal(editId=null, presetCatId=null){
+  document.getElementById('f-edit-id').value=editId||'';
+  if(editId){
+    const it=state.items.find(i=>i.id===editId); if(!it) return;
+    document.getElementById('im-title').textContent='ערוך הוצאה';
+    document.getElementById('im-savebtn').textContent='עדכן';
+    document.getElementById('f-name').value    =it.name;
+    document.getElementById('f-supplier').value=it.supplier||'';
+    document.getElementById('f-amount').value  =it.amount||'';
+    document.getElementById('f-status').value  =it.status;
+    document.getElementById('f-note').value    =it.note||'';
+    buildCatSelect(it.catId);
+  } else {
+    document.getElementById('im-title').textContent='הוסף הוצאה';
+    document.getElementById('im-savebtn').textContent='שמור';
+    ['f-name','f-supplier','f-amount','f-note'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f-status').value='planned';
+    buildCatSelect(presetCatId||(state.categories[0]||{id:1}).id);
+  }
+  document.getElementById('item-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('f-name').focus(),100);
+}
+function closeItemModal(){ document.getElementById('item-modal').classList.remove('open'); }
+
+async function saveItem(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){ alert('נא למלא שם הוצאה'); return; }
+  const amount=parseFloat(document.getElementById('f-amount').value)||0;
+  const editId=document.getElementById('f-edit-id').value;
+  const data={
+    name,
+    supplier:document.getElementById('f-supplier').value.trim(),
+    catId:parseInt(document.getElementById('f-cat').value),
+    amount,
+    status:document.getElementById('f-status').value,
+    note:document.getElementById('f-note').value.trim()
+  };
+  if(editId){
+    const idx=state.items.findIndex(i=>i.id===parseInt(editId));
+    if(idx>=0){ state.items[idx]={...state.items[idx],...data}; await cloudSaveItem(state.items[idx]); }
+  } else {
+    const it={id:newId(),...data,payments:[]};
+    state.items.push(it);
+    await cloudSaveItem(it);
+  }
+  closeItemModal(); updateSummary(); renderCats(); renderItems();
+  showToast('נשמר ✓');
+}
+
+async function delItem(id){
+  if(!confirm('למחוק פריט זה?')) return;
+  state.items=state.items.filter(i=>i.id!==id);
+  await cloudDeleteItem(id);
+  updateSummary(); renderCats(); renderItems();
+  showToast('נמחק');
+}
+
+// ─── Payment modal ─────────────────────────────────────
+function openPayModal(itemId){
+  const it=state.items.find(i=>i.id===itemId); if(!it) return;
+  const paid=itemPaid(it), bal=itemBalance(it);
+  document.getElementById('p-item-id').value=itemId;
+  document.getElementById('p-amount').value='';
+  document.getElementById('p-date').value=todayStr();
+  document.getElementById('p-note').value='';
+  document.getElementById('pay-infobox').innerHTML=
+    `<strong>${it.name}</strong>${it.supplier?' — '+it.supplier:''}<br>
+     ${it.amount>0
+       ?`עלות כוללת: <strong>${fmt(it.amount)}</strong><br>שולם: <strong>${fmt(paid)}</strong> &nbsp; יתרה: <strong class="pi-rem">${fmt(bal)}</strong>`
+       :`שולם עד כה: <strong>${fmt(paid)}</strong> <span style="font-size:11px">(סכום כולל טרם נקבע)</span>`}`;
+  document.getElementById('pay-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('p-amount').focus(),100);
+}
+function closePayModal(){ document.getElementById('pay-modal').classList.remove('open'); }
+
+async function savePayment(){
+  const amount=parseFloat(document.getElementById('p-amount').value);
+  const date=document.getElementById('p-date').value;
+  const note=document.getElementById('p-note').value.trim();
+  const itemId=parseInt(document.getElementById('p-item-id').value);
+  if(!amount||amount<=0){ alert('נא להכניס סכום'); return; }
+  if(!date){ alert('נא לבחור תאריך'); return; }
+  const it=state.items.find(i=>i.id===itemId); if(!it) return;
+  if(!it.payments) it.payments=[];
+  const pay={id:newId(), amount, date, note};
+  it.payments.push(pay);
+  const paid=itemPaid(it);
+  it.status = paid>=it.amount&&it.amount>0?'paid':paid>0?'partial':'pending';
+  await cloudSavePayment(pay, itemId);
+  await cloudSaveItem(it);
+  closePayModal(); updateSummary(); renderCats(); renderItems();
+  showToast('תשלום נרשם ✓');
+}
+
+async function delPayment(itemId, payId){
+  if(!confirm('למחוק תשלום זה?')) return;
+  const it=state.items.find(i=>i.id===itemId); if(!it) return;
+  it.payments=it.payments.filter(p=>p.id!==payId);
+  const paid=itemPaid(it);
+  it.status=paid>=it.amount&&it.amount>0?'paid':paid>0?'partial':it.status==='planned'?'planned':'pending';
+  await cloudDeletePayment(payId);
+  await cloudSaveItem(it);
+  updateSummary(); renderCats(); renderItems();
+}
+
+// ─── Budget modal ──────────────────────────────────────
+function openBudgetModal(){
+  document.getElementById('b-budget').value=state.totalBudget;
+  document.getElementById('b-projname').value=state.projectName;
+  document.getElementById('budget-modal').classList.add('open');
+}
+function closeBudgetModal(){ document.getElementById('budget-modal').classList.remove('open'); }
+async function saveBudget(){
+  const v=parseInt(document.getElementById('b-budget').value);
+  const n=document.getElementById('b-projname').value.trim();
+  if(v>0) state.totalBudget=v;
+  if(n) state.projectName=n;
+  await cloudSaveSetting('total_budget', state.totalBudget);
+  await cloudSaveSetting('project_name', state.projectName);
+  updateSummary(); renderCats(); closeBudgetModal();
+  showToast('תקציב עודכן ✓');
+}
+
+// ─── Category management ───────────────────────────────
+function renderCatMgmt(){
+  document.getElementById('cat-mgmt-list').innerHTML = state.categories.map(c=>`
+    <div class="cat-mgmt-row">
+      <div class="cat-mgmt-dot" style="background:${c.color}"></div>
+      <div class="cat-mgmt-name">${c.name}</div>
+      <button class="cat-mgmt-btn" onclick="openCatModal(${c.id})">ערוך</button>
+      <button class="cat-mgmt-btn del-cat" onclick="delCat(${c.id})">מחק</button>
+    </div>`).join('');
+}
+
+let selectedColor=COLORS[0];
+function buildColorPicker(current){
+  selectedColor=current||COLORS[0];
+  document.getElementById('color-picker').innerHTML=COLORS.map(c=>
+    `<div class="cpick ${c===selectedColor?'sel':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`
+  ).join('');
+}
+function pickColor(c){
+  selectedColor=c;
+  document.querySelectorAll('.cpick').forEach(el=>{
+    const bg=el.style.background||el.style.backgroundColor;
+    el.classList.toggle('sel', bg===c);
+  });
+}
+function openCatModal(editId=null){
+  document.getElementById('cm-edit-id').value=editId||'';
+  if(editId){
+    const cat=state.categories.find(c=>c.id===editId); if(!cat) return;
+    document.getElementById('cm-title').textContent='ערוך קטגוריה';
+    document.getElementById('cm-name').value=cat.name;
+    buildColorPicker(cat.color);
+  } else {
+    document.getElementById('cm-title').textContent='הוסף קטגוריה';
+    document.getElementById('cm-name').value='';
+    buildColorPicker(null);
+  }
+  document.getElementById('cat-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('cm-name').focus(),100);
+}
+function closeCatModal(){ document.getElementById('cat-modal').classList.remove('open'); }
+
+async function saveCat(){
+  const name=document.getElementById('cm-name').value.trim();
+  if(!name){ alert('נא להכניס שם קטגוריה'); return; }
+  const editId=document.getElementById('cm-edit-id').value;
+  if(editId){
+    const idx=state.categories.findIndex(c=>c.id===parseInt(editId));
+    if(idx>=0){ state.categories[idx].name=name; state.categories[idx].color=selectedColor; await cloudSaveCat(state.categories[idx],idx); }
+  } else {
+    const cat={id:newId(), name, color:selectedColor};
+    state.categories.push(cat);
+    await cloudSaveCat(cat, state.categories.length-1);
+  }
+  closeCatModal(); buildCatSelect(null); renderCatMgmt(); renderCats();
+  showToast('קטגוריה נשמרה ✓');
+}
+
+async function delCat(id){
+  if(state.items.some(it=>it.catId===id)){ alert('לא ניתן למחוק קטגוריה שיש בה פריטים.'); return; }
+  if(!confirm('למחוק קטגוריה זו?')) return;
+  state.categories=state.categories.filter(c=>c.id!==id);
+  await cloudDeleteCat(id);
+  renderCatMgmt(); renderCats();
+}
+
+// ─── Export CSV ────────────────────────────────────────
+function exportCSV(){
+  const rows=[['שם','ספק','קטגוריה','עלות כוללת','שולם','יתרה','סטטוס','הערה','#','תאריך','סכום תשלום','אמצעי']];
+  state.items.forEach(it=>{
+    const cat=catById(it.catId), paid=itemPaid(it), bal=itemBalance(it), st=itemStatus(it);
+    const pays=(it.payments||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+    if(!pays.length){
+      rows.push([it.name,it.supplier||'',cat.name,it.amount,paid,bal,statusLabel(st),it.note||'','','','','']);
+    } else {
+      pays.forEach((p,idx)=>rows.push([
+        idx===0?it.name:'', idx===0?it.supplier||'':'', idx===0?cat.name:'',
+        idx===0?it.amount:'', idx===0?paid:'', idx===0?bal:'', idx===0?statusLabel(st):'', idx===0?it.note||'':'',
+        idx+1, fmtDate(p.date), p.amount, p.note||''
+      ]));
+    }
+  });
+  const {committed,totalPaid,balance,planned,remaining}=calcTotals();
+  rows.push([],['תקציב כולל','','','','','','','','','','',state.totalBudget],
+    ['מחויב','','','','','','','','','','',committed],
+    ['שולם','','','','','','','','','','',totalPaid],
+    ['יתרה לתשלום','','','','','','','','','','',balance],
+    ['מתוכנן','','','','','','','','','','',planned],
+    ['נותר','','','','','','','','','','',remaining]);
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='renovation_budget.csv'; a.click();
+}
+
+async function clearAll(){
+  if(!confirm('למחוק את כל הפריטים והתשלומים?')) return;
+  // delete from cloud
+  for(const it of state.items) await cloudDeleteItem(it.id);
+  state.items=[];
+  updateSummary(); renderCats(); renderItems();
+  showToast('כל הנתונים נמחקו');
+}
+
+// ─── Start ─────────────────────────────────────────────
+loadFromCloud();
+</script>
+</body>
+</html>
